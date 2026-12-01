@@ -2,13 +2,17 @@ package com.bibliot.gestion_biblioteca.service;
 
 import java.util.List;
 import java.util.Optional;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.bibliot.gestion_biblioteca.entities.Ejemplar;
 import com.bibliot.gestion_biblioteca.repository.EjemplarRepository;
+import com.bibliot.gestion_biblioteca.repository.LibroRepository;
 import com.bibliot.gestion_biblioteca.repository.PrestamoRepository;
 import jakarta.transaction.Transactional;
 
@@ -19,6 +23,12 @@ public class EjemplarService {
 
     @Autowired
     private PrestamoRepository prestamoRepository;
+
+    @Autowired
+    private LibroRepository libroRepository;
+
+    @Value("${bibliot.timezone:America/Lima}")
+    private String zonaHoraria;
 
     public List<Ejemplar> listarTodos() {
         return ejemplarRepository.findAllConLibro();
@@ -31,6 +41,21 @@ public class EjemplarService {
 
     @Transactional
     public Ejemplar guardar(Ejemplar ejemplar) {
+        if (ejemplar.getFechaAdquisicion() != null
+                && ejemplar.getFechaAdquisicion().isAfter(LocalDate.now(ZoneId.of(zonaHoraria)))) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "La fecha de adquisición no puede ser futura según la zona horaria de la biblioteca.");
+        }
+        // El DTO crea un Libro con solo el ID. Sustituirlo por una referencia
+        // administrada evita guardar el ejemplar apuntando a una entidad detached.
+        if (ejemplar.getLibro() != null && ejemplar.getLibro().getIdLibro() != null) {
+            Integer idLibro = ejemplar.getLibro().getIdLibro();
+            if (!libroRepository.existsById(idLibro)) {
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND,
+                        "No existe el libro con ID: " + idLibro);
+            }
+            ejemplar.setLibro(libroRepository.getReferenceById(idLibro));
+        }
         if (ejemplar.getCodigoInventario() != null) {
             ejemplar.setCodigoInventario(ejemplar.getCodigoInventario().trim());
         }

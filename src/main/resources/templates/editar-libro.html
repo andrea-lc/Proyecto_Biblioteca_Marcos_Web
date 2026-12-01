@@ -138,7 +138,8 @@
     const apiLibroAutoresUrl = /*[[@{/api/admin/libros-autores/libro}]]*/ '/api/admin/libros-autores/libro';
     const apiLibroCategoriasUrl = /*[[@{/api/admin/libros-categorias/libro}]]*/ '/api/admin/libros-categorias/libro';
     const apiEjemplaresUrl = /*[[@{/api/admin/ejemplares}]]*/ '/api/admin/ejemplares';
-    const hoyIso = new Date().toISOString().slice(0, 10);
+    const ahora = new Date();
+    const hoyIso = `${ahora.getFullYear()}-${String(ahora.getMonth() + 1).padStart(2, '0')}-${String(ahora.getDate()).padStart(2, '0')}`;
     document.getElementById('publication').max = hoyIso;
     document.getElementById('copy-date').max = hoyIso;
     document.getElementById('copy-date').value = hoyIso;
@@ -159,14 +160,14 @@
         if (!texto) return `Error HTTP ${respuesta.status}.`;
         try {
             const detalle = JSON.parse(texto);
-            const mensaje = detalle.message || detalle.detail || detalle.error;
-            if (mensaje) return mensaje;
             if (Array.isArray(detalle.errors)) {
                 const errores = detalle.errors
                     .map(error => typeof error === 'string' ? error : error.defaultMessage || error.message)
                     .filter(Boolean);
                 if (errores.length) return errores.join(' ');
             }
+            const mensaje = detalle.message || detalle.detail || detalle.error;
+            if (mensaje) return mensaje;
         } catch (_) {
             if (texto.trim().startsWith('<')) return `Error HTTP ${respuesta.status}. Revisa los datos e inténtalo nuevamente.`;
         }

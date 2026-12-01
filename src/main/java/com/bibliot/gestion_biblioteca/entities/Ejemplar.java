@@ -15,7 +15,6 @@ import lombok.Setter;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
-import jakarta.validation.constraints.PastOrPresent;
 
 import java.time.LocalDate;
 
@@ -54,6 +53,5 @@ public class Ejemplar {
     private String estado;
 
     @Column(name = "fecha_adquisicion")
-    @PastOrPresent(message = "La fecha de adquisición no puede ser futura")
     private LocalDate fechaAdquisicion;
 }

@@ -4,7 +4,6 @@ import com.bibliot.gestion_biblioteca.entities.Ejemplar;
 import com.bibliot.gestion_biblioteca.entities.Libro;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.PastOrPresent;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
@@ -14,7 +13,7 @@ public final class EjemplarDtos {
 
     public record Request(Integer idEjemplar, @NotNull @Positive Integer idLibro,
             @NotBlank @Size(max = 100) String codigoInventario, @Size(max = 100) String ubicacion,
-            @NotBlank @Size(max = 30) String estado, @PastOrPresent LocalDate fechaAdquisicion) {
+            @NotBlank @Size(max = 30) String estado, LocalDate fechaAdquisicion) {
         public Ejemplar toEntity() {
             Ejemplar x = new Ejemplar(); x.setIdEjemplar(idEjemplar);
             Libro libro = new Libro(); libro.setIdLibro(idLibro); x.setLibro(libro);
