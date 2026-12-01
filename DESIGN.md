@@ -141,6 +141,12 @@ Todos los componentes del panel administrativo y del portal público están cent
 - **Acceso y errores (`.ed-auth-page` / `.ed-error-code`):** `.ed-auth-card` con etiquetas visibles, mensajes de error junto al campo, estados `hover` / `focus-visible` / `disabled` / `aria-busy`, y páginas `404` / `403` sobre `.ed-portal-empty-card`.
 - **Micro-interacciones y accesibilidad:** Respuesta táctil `:active { transform: scale(0.97) }`, hover condicionado a `@media (hover: hover) and (pointer: fine)`, foco visible de alto contraste, `font-variant-numeric: tabular-nums` en cifras y fechas, y respeto estricto de `@media (prefers-reduced-motion: reduce)`.
 
+### Visualizaciones de datos y Chart.js (`.ed-chart-*`)
+- **Librería y módulo:** Chart.js versión fija `4.4.7` servido localmente desde `/static/js/vendor/chart.umd.min.js`, orquestado exclusivamente por `/static/js/dashboard-charts.js` sin JS inline en `dashboard.html`.
+- **Paleta desde tokens (`bibliot.css`):** Todos los colores se leen en tiempo de ejecución con `getComputedStyle` sobre `--chart-series-primary`, `--chart-series-secondary`, `--chart-series-tertiary`, `--chart-series-quaternary`, `--chart-area-primary`, `--chart-grid-line` y `--font-sans` (`DM Sans`). Los tonos semánticos (`--status-danger-ink`, `--status-warning-ink`) se reservan únicamente para `Vencido`, `Expirada` y `Por entregar`.
+- **Componentes `.ed-chart-*`:** `.ed-chart-card`, `.ed-chart-header`, `.ed-chart-summary`, `.ed-chart-kpi`, `.ed-chart-variation` (`Nuevo` o `—` cuando la base es `0`), `.ed-chart-period`, `.ed-chart-toggle` / `.ed-chart-toggle-btn`, `.ed-chart-box` (`--lg`, `--md`, `--donut`), `.ed-chart-donut-wrap` + `.ed-chart-donut-center`, `.ed-chart-legend`, `.ed-chart-spark`, `.ed-chart-progress` (barra CSS nativa para proporciones críticas), `.ed-chart-skeleton`, `.ed-chart-empty` y `.ed-chart-error`.
+- **Accesibilidad y ciclo de vida:** Cada `<canvas>` incluye `role="img"`, `aria-label` dinámico y una tabla `<table class="visually-hidden">` sincronizada con los mismos datos; las instancias se destruyen (`chart.destroy()`) antes de recrearse y las animaciones (`450–500 ms`) se desactivan bajo `prefers-reduced-motion: reduce`.
+
 ## Do's and Don'ts
 
 ### Do:

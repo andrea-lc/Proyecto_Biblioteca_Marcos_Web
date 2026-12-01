@@ -36,6 +36,17 @@ public interface ReservaRepository extends JpaRepository<Reserva, Integer> {
     @Query("SELECT r FROM Reserva r JOIN FETCH r.usuario JOIN FETCH r.libro WHERE r.idReserva = :id")
     Optional<Reserva> findPanelById(@Param("id") Integer id);
 
+    @Query(value = "SELECT t.estado_efectivo, COUNT(*) FROM ("
+            + "SELECT CASE "
+            + "WHEN LOWER(r.estado) LIKE '%atendid%' OR LOWER(r.estado) LIKE '%complet%' THEN 'Atendida' "
+            + "WHEN LOWER(r.estado) LIKE '%cancelad%' THEN 'Cancelada' "
+            + "WHEN LOWER(r.estado) LIKE '%expirad%' OR (r.fecha_expiracion IS NOT NULL AND r.fecha_expiracion < :ahora) THEN 'Expirada' "
+            + "WHEN LOWER(r.estado) LIKE '%confirmad%' THEN 'Confirmada' "
+            + "ELSE 'Pendiente' END AS estado_efectivo "
+            + "FROM reserva r) t GROUP BY t.estado_efectivo",
+            nativeQuery = true)
+    List<Object[]> contarEstadosDashboard(@Param("ahora") LocalDateTime ahora);
+
     @Query("SELECT r FROM Reserva r JOIN FETCH r.usuario JOIN FETCH r.libro WHERE UPPER(r.estado) = 'CONFIRMADA' AND r.fechaExpiracion < :ahora")
     List<Reserva> findConfirmadasExpiradas(@Param("ahora") LocalDateTime ahora);
 

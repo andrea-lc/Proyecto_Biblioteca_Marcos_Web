@@ -1,0 +1,30 @@
+name: New Environment
+values:
+  - key: baseUrl
+    value: ''
+  - key: tokenAdmin
+    value: ''
+  - key: tokenBibliotecario
+    value: ''
+  - key: tokenLector
+    value: ''
+  - key: idRolLector
+    value: ''
+  - key: idAutor
+    value: ''
+  - key: idEditorial
+    value: ''
+  - key: idCategoria
+    value: ''
+  - key: idLibro
+    value: ''
+  - key: idEjemplar
+    value: ''
+  - key: idUsuarioLector
+    value: ''
+  - key: idPrestamo
+    value: ''
+  - key: idReserva
+    value: ''
+  - key: idDevolucion
+    value: ''

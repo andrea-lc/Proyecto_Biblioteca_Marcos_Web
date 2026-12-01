@@ -26,6 +26,9 @@ public interface EjemplarRepository extends JpaRepository<Ejemplar, Integer> {
     @Query("SELECT e FROM Ejemplar e WHERE e.libro.idLibro = :idLibro AND UPPER(TRIM(e.estado)) = 'DISPONIBLE' ORDER BY e.idEjemplar ASC")
     List<Ejemplar> findDisponiblesParaApartar(@Param("idLibro") Integer idLibro, Pageable pageable);
 
+    @Query("SELECT e.estado, COUNT(e.idEjemplar) FROM Ejemplar e GROUP BY e.estado")
+    List<Object[]> contarPorEstado();
+
     @Query("SELECT e FROM Ejemplar e " + "JOIN FETCH e.libro l " + "JOIN FETCH l.editorial")
     List<Ejemplar> findAllConLibro();
 }

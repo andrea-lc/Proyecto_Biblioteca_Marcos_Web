@@ -2,6 +2,8 @@
 
 Esta guía propone un recorrido manual para probar la API con Postman: autenticación, permisos, CRUD, catálogo, filtros y paginación, PDF e indexación full text, circulación, notificaciones y reportes.
 
+Si solo necesitas una primera prueba rápida, sigue las secciones 1 y 2: inicia la aplicación, selecciona el entorno `Biblioteca local`, inicia sesión y consulta el catálogo público. El resto de la guía amplía ese recorrido por módulos.
+
 > Ejecuta las pruebas de escritura solo en una base de datos local/de desarrollo. Las solicitudes `POST`, `PUT` y `DELETE` crean o modifican datos. No uses credenciales reales en capturas ni subas tokens al repositorio.
 
 ## 1. Preparar el entorno
@@ -27,6 +29,7 @@ Esta guía propone un recorrido manual para probar la API con Postman: autentica
    | `tokenAdmin` | vacío |
    | `tokenBibliotecario` | vacío |
    | `tokenLector` | vacío |
+   | `idRolLector` | vacío |
    | `idAutor` | vacío |
    | `idEditorial` | vacío |
    | `idCategoria` | vacío |
@@ -36,6 +39,8 @@ Esta guía propone un recorrido manual para probar la API con Postman: autentica
    | `idPrestamo` | vacío |
    | `idReserva` | vacío |
    | `idDevolucion` | vacío |
+
+   En Postman selecciona este entorno en el selector de la esquina superior derecha. Usa la columna **Current value** para los tokens; así no se guardan en el archivo compartido del entorno.
 
 4. Para una solicitud protegida agrega el encabezado:
 
@@ -60,6 +65,8 @@ Body → raw → JSON:
 }
 ```
 
+En una base local recién inicializada, `data.sql` crea la cuenta de administrador `admin@bibliot.com` con contraseña `Admin12345`. Es una cuenta exclusivamente de desarrollo. Si ya existe otra contraseña para esa cuenta o la base no está recién inicializada, usa una cuenta válida de tu entorno.
+
 Una autenticación válida devuelve `200`. La respuesta es el token JWT como texto JSON. En la pestaña **Tests** de Postman puedes guardarlo en `tokenAdmin`:
 
 ```javascript
@@ -69,7 +76,9 @@ pm.test("login correcto", function () {
 });
 ```
 
-Repite el login con cuentas de bibliotecario y lector, cambiando en el script el nombre de la variable. Las cuentas deben existir en la base de desarrollo; no se incluyen credenciales por defecto en esta guía.
+Repite el login con cuentas de bibliotecario y lector, cambiando en el script el nombre de la variable. Para guardar el token del bibliotecario cambia `tokenAdmin` por `tokenBibliotecario`; para el lector usa `tokenLector`. Las cuentas deben existir en la base de desarrollo.
+
+En las demás solicitudes, abre **Authorization**, elige **Bearer Token** y escribe `{{tokenAdmin}}` (o el token del rol correspondiente). También puedes configurarlo una sola vez en la carpeta de cada rol y dejar que las solicitudes hereden la autorización. No escribas `Bearer` dentro del campo **Token**: Postman lo añade.
 
 ### Matriz básica de autorización
 
@@ -153,13 +162,13 @@ El alta requiere DNI de 8 dígitos, teléfono de 9 dígitos, correo válido, `id
   "email": "lector.qa@example.com",
   "telefono": "300123456",
   "direccion": "Dirección temporal",
-  "idRol": 3,
+  "idRol": {{idRolLector}},
   "password": "PruebaLocal123",
   "activo": true
 }
 ```
 
-Consulta primero `GET /api/admin/roles` para confirmar el ID real del rol lector; no supongas que siempre es `3`. Usa un correo/DNI únicos en cada ejecución. No reutilices la contraseña del ejemplo en ningún entorno real.
+Consulta primero `GET /api/admin/roles`, localiza el objeto cuyo `nombre` sea `Lector` y copia su `idRol` en `idRolLector`; no supongas que siempre es `3`. Después del alta, guarda el `idUsuario` de la respuesta en `idUsuarioLector` para usarlo en las pruebas de circulación. Usa un correo/DNI únicos en cada ejecución. No reutilices la contraseña del ejemplo en ningún entorno real.
 
 ## 4. Libros: CRUD, filtros y paginación
 

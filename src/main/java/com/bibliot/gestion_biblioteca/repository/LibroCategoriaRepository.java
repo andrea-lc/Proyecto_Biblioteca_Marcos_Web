@@ -20,6 +20,7 @@ public interface LibroCategoriaRepository extends JpaRepository<LibroCategoria, 
     @Query("SELECT lc.categoria.nombre, COUNT(DISTINCT p.idPrestamo) FROM Prestamo p "
             + "JOIN p.ejemplar e JOIN e.libro l, LibroCategoria lc "
             + "WHERE lc.libro.idLibro = l.idLibro "
+            + "AND p.fechaPrestamo IS NOT NULL AND UPPER(TRIM(p.estado)) <> 'POR ENTREGAR' "
             + "GROUP BY lc.categoria.idCategoria, lc.categoria.nombre "
             + "ORDER BY COUNT(DISTINCT p.idPrestamo) DESC")
     List<Object[]> categoriasPopularesDashboard(Pageable pageable);
